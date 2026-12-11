@@ -1,3 +1,4 @@
+-- Esquema de negocio: clientes, servicios contratados, consumos, facturas y PQRS.
 CREATE SCHEMA IF NOT EXISTS servicios_publicos;
 CREATE TABLE IF NOT EXISTS servicios_publicos.cliente (
   id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

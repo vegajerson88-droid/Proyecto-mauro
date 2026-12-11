@@ -23,11 +23,13 @@ export default function App(){
   const [ticket,setTicket]=useState(emptyTicket);
   const [replies,setReplies]=useState({});
 
+  // Google vuelve con un código temporal; el contexto lo canjea y limpia el parámetro de la URL.
   useEffect(()=>{
     const code=new URLSearchParams(location.search).get('codigo');
     if(code)exchange(code).then(()=>history.replaceState({},'',location.pathname)).catch(e=>setError(e.message));
   },[]);
 
+  // Carga las listas principales y luego agrupa consumos y facturas para mostrarlos en pantalla.
   async function refresh(){
     const get=async path=>(await api('servicios',path,{token})).json();
     try{
@@ -56,6 +58,7 @@ export default function App(){
     setTicket(emptyTicket);
   }
 
+  // Comparte la lógica de alta y edición para refrescar datos y mostrar un resultado consistente.
   async function save(resource,path,data,reset){
     try{
       const isEditing=editing?.resource===resource;
@@ -89,6 +92,7 @@ export default function App(){
     }catch(e){setError(e.message);}
   }
 
+  // Solicita el PDF con el JWT y lo descarga como archivo desde el navegador.
   async function download(path){
     try{
       const response=await api('reportes',path,{token});

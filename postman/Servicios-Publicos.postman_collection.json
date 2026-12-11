@@ -6,9 +6,9 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    {"key": "auth", "value": "http://localhost:3001"},
-    {"key": "servicios", "value": "http://localhost:3000"},
-    {"key": "reportes", "value": "http://localhost:3002"},
+    {"key": "auth", "value": "https://srv-autenticacion-bs24.onrender.com"},
+    {"key": "servicios", "value": "https://srv-servicios.onrender.com"},
+    {"key": "reportes", "value": "https://srv-reportes-8i5y.onrender.com"},
     {"key": "token", "value": ""},
     {"key": "clienteId", "value": ""},
     {"key": "servicioId", "value": ""},

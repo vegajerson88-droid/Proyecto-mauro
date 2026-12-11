@@ -10,6 +10,7 @@ import {obtenerClima} from '../services/clima.js';
 import {tarifaPorTipo} from '../services/tarifas.js';
 import {Cliente} from '../models/Cliente.js';
 
+// El id del JWT limita cada consulta a los datos de la cuenta autenticada.
 const account=req=>Number(req.user.id);
 const validId=value=>/^\d+$/.test(String(value))&&Number(value)>0;
 const validDate=value=>{
@@ -22,6 +23,7 @@ const notFound=(res,message)=>res.status(404).json({error:message});
 
 export const listarClientesHandler=route(async(req,res)=>res.json(await listarClientes(account(req))));
 export const crearClienteHandler=route(async(req,res)=>{
+  // El controlador valida la entrada HTTP; el repositorio ejecuta la escritura SQL.
   const {nombre,documento,direccion,ciudad}=req.body;
   if(![nombre,documento,direccion,ciudad].every(v=>typeof v==='string'&&v.trim()))return res.status(400).json({error:'Nombre, documento, dirección y ciudad son obligatorios'});
   if(nombre.trim().length>120||documento.trim().length>40||direccion.trim().length>200||ciudad.trim().length>100)return res.status(400).json({error:'Nombre, documento, dirección o ciudad supera su longitud máxima'});

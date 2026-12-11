@@ -1,3 +1,4 @@
+-- Esquema exclusivo del microservicio de autenticación y del flujo OAuth.
 CREATE SCHEMA IF NOT EXISTS authentication;
 CREATE TABLE IF NOT EXISTS authentication.cuenta (
   id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

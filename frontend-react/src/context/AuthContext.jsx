@@ -1,2 +1,3 @@
 import {createContext,useContext,useState} from 'react';import {api} from '../api/client.js';const C=createContext(null);export const useAuth=()=>useContext(C);
+// Mantiene sesión en el navegador; el JWT se obtiene canjeando el código OAuth temporal.
 export function AuthProvider({children}){const [token,setToken]=useState(localStorage.getItem('token'));async function exchange(codigo){const r=await api('auth','/api/auth/oauth/token',{method:'POST',body:JSON.stringify({codigo})});const d=await r.json();localStorage.setItem('token',d.token);setToken(d.token);}function logout(){localStorage.removeItem('token');setToken(null);}return <C.Provider value={{token,exchange,logout}}>{children}</C.Provider>;}

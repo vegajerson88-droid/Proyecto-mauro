@@ -44,7 +44,7 @@ Importa el repositorio en Vercel y configura el proyecto así:
 
 | Ajuste | Valor |
 |---|---|
-| Production Branch | `frontend-react` |
+| Production Branch | `main` (rama que está usando el proyecto Vercel en los logs) |
 | Root Directory | `frontend-react` |
 | Framework Preset | Vite |
 | Install Command | `npm ci` |

@@ -3,6 +3,7 @@ const json=async url=>withRetry(async()=>{const response=await fetch(url,{signal
 const dateString=date=>date.toISOString().slice(0,10);
 export async function obtenerClima(ciudad,periodo){
   try{
+    // Selecciona pronóstico o archivo histórico según el mes y limita la consulta al día actual.
     const monthStart=new Date(`${periodo.slice(0,7)}-01T00:00:00Z`);
     const monthEnd=new Date(Date.UTC(monthStart.getUTCFullYear(),monthStart.getUTCMonth()+1,0));
     const today=new Date();today.setUTCHours(0,0,0,0);
@@ -36,12 +37,14 @@ export async function obtenerClima(ciudad,periodo){
     const selected=dates.map((date,i)=>({date,temp:temperatures[i],rain:precipitation[i]}))
       .filter(row=>row.date>=dateString(monthStart)&&row.date<=dateString(end));
     const average=values=>{const present=values.filter(Number.isFinite);return present.length?present.reduce((sum,value)=>sum+value,0)/present.length:null;};
+    // El adaptador entrega el mismo formato interno aunque cambie el endpoint externo usado.
     return {
       temperatura_prom:average(selected.map(row=>row.temp)),
       precipitacion_prom:average(selected.map(row=>row.rain))
     };
   }catch(error){
     console.error(`Fallo Open-Meteo para ${ciudad} (${periodo}):`,error.message);
+    // El consumo sigue registrándose aunque Open-Meteo no responda; el clima queda sin dato.
     return {temperatura_prom:null,precipitacion_prom:null};
   }
 }

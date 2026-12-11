@@ -1,5 +1,7 @@
 import {sql} from '../config/db.js';
 
+// Las consultas usan plantillas parametrizadas de postgres para no concatenar datos del usuario al SQL.
+
 export const listarClientes=cuentaId=>sql`SELECT * FROM servicios_publicos.cliente WHERE cuenta_id=${cuentaId} AND estado=1 ORDER BY id`;
 export const crearCliente=(cuentaId,datos)=>sql`INSERT INTO servicios_publicos.cliente(cuenta_id,nombre,documento,direccion,ciudad) VALUES(${cuentaId},${datos.nombre},${datos.documento},${datos.direccion},${datos.ciudad}) RETURNING *`;
 export const buscarCliente=(id,cuentaId)=>sql`SELECT * FROM servicios_publicos.cliente WHERE id=${id} AND cuenta_id=${cuentaId} AND estado=1`;
