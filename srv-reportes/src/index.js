@@ -21,4 +21,5 @@ app.use((error,req,res,next)=>{
 });
 
 const port=process.env.PORT||3002;
-app.listen(port,()=>console.log(`reportes listo en ${port}`));
+// Render enruta el tráfico al puerto PORT sobre todas las interfaces de red.
+app.listen(port,'0.0.0.0',()=>console.log(`reportes listo en ${port}`));
