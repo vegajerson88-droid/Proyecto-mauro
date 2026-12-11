@@ -130,4 +130,4 @@ Guarda capturas reales de cada despliegue, login, operaciones CRUD, respuesta de
 
 El detalle reproducible de despliegue está en [`DEPLOY.md`](DEPLOY.md). El historial contiene commits separados para mejoras del frontend y reparación del lockfile, además de la base inicial del monorepo.
 
-Para la sustentación, usa el [guion del video](docs/guion_video.md) y completa primero la [lista de pendientes manuales](docs/pendientes_entrega.md).
+Para la sustentación, completa primero la [lista de pendientes manuales](docs/pendientes_entrega.md).
