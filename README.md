@@ -11,7 +11,7 @@ Plataforma académica compuesta por tres API Node.js (ES Modules) y un frontend 
 | Reportes e IA | `srv-reportes` | 3002 | API de servicios, Gemini, pdfkit |
 | Frontend | `frontend-react` | 5173 | React + Vite |
 
-El repositorio Git local está organizado como monorepo y cuenta con las ramas `main`, `srv-autenticacion`, `srv-servicios`, `srv-reportes` y `frontend-react`. Las ramas parten del mismo commit y contienen el árbol completo. Aún no hay un remoto GitHub configurado. Una cuenta Google puede gestionar varios clientes: `cliente.cuenta_id` es un identificador simple, sin FK entre servicios.
+El proyecto está en el [repositorio privado de GitHub](https://github.com/vegajerson88-droid/Proyecto-mauro) como monorepo. Las ramas `main`, `srv-autenticacion`, `srv-servicios`, `srv-reportes` y `frontend-react` contienen el árbol completo. Una cuenta Google puede gestionar varios clientes: `cliente.cuenta_id` es un identificador simple, sin FK entre servicios.
 
 ## Ejecución local
 
@@ -54,4 +54,6 @@ El frontend permite crear y editar clientes, servicios, consumos y PQRS abiertas
 
 La colección de `postman/Servicios-Publicos.postman_collection.json` cubre los flujos principales, errores de validación y solicitudes protegidas. Ejecuta primero las solicitudes de creación antes de las que reutilizan sus IDs. Para autenticar, completa el flujo Google, intercambia el código OAuth de un solo uso y guarda el JWT en la variable `token` de la colección.
 
-Crear el remoto privado de GitHub y vincularlo con `git remote add origin <URL>`; después publica las cinco ramas con `git push -u origin --all`. También son manuales la creación de Supabase, las credenciales Google/Gemini/JWT, las variables de entorno, el callback OAuth, los despliegues Render/Vercel, probar el login real y guardar los PDFs/capturas de evidencia. En Render configura `npm start` y los valores del `.env.example`; en Vercel configura las variables `VITE_*`. No se incluyen credenciales en el proyecto.
+La configuración de carpetas, ramas, variables y orden de publicación está en [DEPLOY.md](DEPLOY.md).
+
+Los despliegues Render/Vercel, la carga de variables secretas en sus paneles, el callback OAuth de producción, la validación final y las capturas de evidencia son pasos manuales. Sigue [DEPLOY.md](DEPLOY.md) para conectar las ramas y configurar cada plataforma. No se incluyen credenciales en el repositorio.

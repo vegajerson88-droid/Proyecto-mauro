@@ -1,1 +1,1 @@
-{"name":"srv-autenticacion","version":"1.0.0","type":"module","scripts":{"start":"node src/index.js"},"dependencies":{"dotenv":"^16.4.7","express":"^4.21.2","postgres":"^3.4.5","jsonwebtoken":"^9.0.2"}}
+{"name":"srv-autenticacion","version":"1.0.0","type":"module","engines":{"node":">=20.12 <25"},"scripts":{"start":"node src/index.js"},"dependencies":{"dotenv":"^16.4.7","express":"^4.21.2","postgres":"^3.4.5","jsonwebtoken":"^9.0.2"}}
