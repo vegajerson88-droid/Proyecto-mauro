@@ -1,4 +1,6 @@
+import 'dotenv/config';
 import express from 'express';
+import {sql} from './config/db.js';
 import {verificarToken} from './middleware/verificarToken.js';
 import {errors} from './middleware/errors.js';
 import api from './routes/api.js';
@@ -15,7 +17,7 @@ app.use((req,res,next)=>{
 });
 app.use(express.json({limit:'64kb'}));
 app.get('/',(req,res)=>res.send('servicio activo'));
-app.use('/api',verificarToken,api);
+app.use('/api',(req,res,next)=>sql?next():res.status(503).json({error:'Base de datos no configurada'}),verificarToken,api);
 app.use((req,res)=>res.status(404).json({error:'Ruta no encontrada'}));
 app.use(errors);
 

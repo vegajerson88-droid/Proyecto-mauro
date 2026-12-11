@@ -11,21 +11,23 @@ Plataforma académica compuesta por tres API Node.js (ES Modules) y un frontend 
 | Reportes e IA | `srv-reportes` | 3002 | API de servicios, Gemini, pdfkit |
 | Frontend | `frontend-react` | 5173 | React + Vite |
 
-El directorio entregado no contiene un repositorio Git inicializado. La arquitectura se conserva en carpetas para que se puedan distribuir en ramas al crear el repositorio. Una cuenta Google puede gestionar varios clientes: `cliente.cuenta_id` es un identificador simple, sin FK entre servicios.
+El repositorio Git local está organizado como monorepo y cuenta con las ramas `main`, `srv-autenticacion`, `srv-servicios`, `srv-reportes` y `frontend-react`. Las ramas parten del mismo commit y contienen el árbol completo. Aún no hay un remoto GitHub configurado. Una cuenta Google puede gestionar varios clientes: `cliente.cuenta_id` es un identificador simple, sin FK entre servicios.
 
 ## Ejecución local
 
-Se requiere Node.js 20.12+. En cada carpeta ejecuta `npm install` y copia `.env.example` a `.env`; completa solo tus propias credenciales. Ejecuta cada API con `npm start` y el frontend con `npm run dev`. No compartas ni subas los archivos `.env`.
+Se requiere Node.js 20.12+. En cada carpeta ejecuta `npm ci` y copia `.env.example` a `.env`; completa solo tus propias credenciales. Ejecuta cada API con `npm start` y el frontend con `npm run dev`. Los servicios cargan `.env` con dotenv; Render puede usar variables configuradas en su panel. No compartas ni subas los archivos `.env`.
 
 Los scripts SQL de `parametrization/` deben ejecutarse manualmente en Supabase SQL Editor y en orden: `01_authentication.sql`, `02_servicios_publicos.sql`, `03_datos_ejemplo.sql`. En el último script, cambia `999999` por el ID de la cuenta autenticada para consultar los datos de ejemplo desde la API.
+
+Para probar integraciones, ejecuta `npm run smoke:clima` dentro de `srv-servicios` y `npm run smoke:gemini` dentro de `srv-reportes`. El segundo usa cuota de Gemini. El modelo predeterminado es `gemini-3.1-flash-lite` y se puede cambiar con `IA_MODEL`.
 
 ## Arquitectura y patrones
 
 | Patrón | Ubicación | Uso |
 |---|---|---|
-| Strategy | `srv-servicios/src/services/tarifas.js` | Tarifa por tipo de servicio |
+| Strategy | `srv-servicios/src/services/tarifas.js` | Tarifa demostrativa por tipo de servicio; confirma los valores con el instructor antes de usar datos reales |
 | Adapter | `srv-servicios/src/services/clima.js`, `srv-reportes/src/services/ia.js` | Normaliza Open-Meteo y Gemini |
-| Decorator | `srv-servicios/src/utils/retry.js` | Reintentos acotados de llamadas externas |
+| Decorator / Circuit Breaker | `srv-servicios/src/utils/retry.js` | Reintentos acotados y pausa temporal al fallar repetidamente la API externa |
 | Controller / Repository | `srv-servicios/src/controllers/servicios.js`, `srv-servicios/src/repositories/recursos.js`, `srv-autenticacion/src/controllers/auth.js`, `srv-autenticacion/src/repositories/auth.js` | Separa validación y respuestas HTTP de consultas SQL parametrizadas |
 | Controller / Routes | `srv-reportes/src/controllers/reportes.js`, `srv-reportes/src/routes/reportes.js` | Separa la generación/entrega HTTP de reportes de su enrutamiento |
 | Factory Method / Facade | `srv-reportes/src/services/reportes.js` | Selección y composición de reportes PDF |
@@ -52,4 +54,4 @@ El frontend permite crear y editar clientes, servicios, consumos y PQRS abiertas
 
 La colección de `postman/Servicios-Publicos.postman_collection.json` cubre los flujos principales, errores de validación y solicitudes protegidas. Ejecuta primero las solicitudes de creación antes de las que reutilizan sus IDs. Para autenticar, completa el flujo Google, intercambia el código OAuth de un solo uso y guarda el JWT en la variable `token` de la colección.
 
-Crear el repositorio privado y sus ramas, crear Supabase, registrar credenciales Google/Gemini/JWT, configurar variables de entorno, agregar el callback OAuth, desplegar en Render/Vercel, validar el login real y guardar los PDFs/capturas de evidencia son pasos manuales. En Render configura `npm start` y los valores del `.env.example`; en Vercel configura las variables `VITE_*`. No se incluyen credenciales en el proyecto.
+Crear el remoto privado de GitHub y vincularlo con `git remote add origin <URL>`; después publica las cinco ramas con `git push -u origin --all`. También son manuales la creación de Supabase, las credenciales Google/Gemini/JWT, las variables de entorno, el callback OAuth, los despliegues Render/Vercel, probar el login real y guardar los PDFs/capturas de evidencia. En Render configura `npm start` y los valores del `.env.example`; en Vercel configura las variables `VITE_*`. No se incluyen credenciales en el proyecto.

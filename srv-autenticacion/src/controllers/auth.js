@@ -6,6 +6,10 @@ import {
 } from '../repositories/auth.js';
 
 const route=handler=>(req,res,next)=>Promise.resolve(handler(req,res)).catch(next);
+const fetchGoogle=async(url,options)=>{
+  try{return await fetch(url,{...options,signal:AbortSignal.timeout(10000)});}
+  catch(error){throw Object.assign(new Error('No fue posible conectar con Google'),{status:502,cause:error});}
+};
 export const needDb=(req,res,next)=>isDatabaseConfigured()?next():res.status(503).json({error:'Base de datos no configurada'});
 
 export const startGoogleLogin=route(async(req,res)=>{
@@ -29,7 +33,7 @@ export const googleCallback=route(async(req,res)=>{
   const states=await consumeOauthState(String(state||''));
   if(!states.length)return res.status(401).send('State inválido o vencido.');
   if(!code)return res.status(400).send('Falta el código de Google.');
-  const tokenResponse=await fetch('https://oauth2.googleapis.com/token',{
+  const tokenResponse=await fetchGoogle('https://oauth2.googleapis.com/token',{
     method:'POST',
     headers:{'content-type':'application/x-www-form-urlencoded'},
     body:new URLSearchParams({
@@ -42,7 +46,7 @@ export const googleCallback=route(async(req,res)=>{
   });
   if(!tokenResponse.ok)throw Object.assign(new Error('No fue posible validar Google'),{status:502});
   const tokens=await tokenResponse.json();
-  const profileResponse=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{
+  const profileResponse=await fetchGoogle('https://www.googleapis.com/oauth2/v3/userinfo',{
     headers:{authorization:`Bearer ${tokens.access_token}`}
   });
   if(!profileResponse.ok)throw Object.assign(new Error('No fue posible obtener el perfil de Google'),{status:502});
@@ -63,7 +67,7 @@ export const exchangeOAuthCode=route(async(req,res)=>{
   const [account]=await findAccount(rows[0].cuenta_id);
   if(!account)return res.status(401).json({error:'Cuenta no encontrada'});
   res.json({
-    token:jwt.sign({id:account.id,correo:account.correo},process.env.JWT_SECRET,{expiresIn:process.env.JWT_EXPIRES_IN||'1h'}),
+    token:jwt.sign({id:account.id,correo:account.correo},process.env.JWT_SECRET,{algorithm:'HS256',expiresIn:process.env.JWT_EXPIRES_IN||'1h'}),
     cuenta:account
   });
 });

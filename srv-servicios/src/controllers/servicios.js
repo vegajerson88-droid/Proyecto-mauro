@@ -8,6 +8,7 @@ import {
 } from '../repositories/recursos.js';
 import {obtenerClima} from '../services/clima.js';
 import {tarifaPorTipo} from '../services/tarifas.js';
+import {Cliente} from '../models/Cliente.js';
 
 const account=req=>Number(req.user.id);
 const validId=value=>/^\d+$/.test(String(value))&&Number(value)>0;
@@ -23,7 +24,9 @@ export const listarClientesHandler=route(async(req,res)=>res.json(await listarCl
 export const crearClienteHandler=route(async(req,res)=>{
   const {nombre,documento,direccion,ciudad}=req.body;
   if(![nombre,documento,direccion,ciudad].every(v=>typeof v==='string'&&v.trim()))return res.status(400).json({error:'Nombre, documento, dirección y ciudad son obligatorios'});
-  const [cliente]=await crearCliente(account(req),{nombre:nombre.trim(),documento:documento.trim(),direccion:direccion.trim(),ciudad:ciudad.trim()});
+  if(nombre.trim().length>120||documento.trim().length>40||direccion.trim().length>200||ciudad.trim().length>100)return res.status(400).json({error:'Nombre, documento, dirección o ciudad supera su longitud máxima'});
+  const model=new Cliente({nombre,documento,direccion,ciudad});
+  const [cliente]=await crearCliente(account(req),{nombre:model.nombre,documento:model.documento,direccion:model.direccion,ciudad:model.ciudad});
   res.status(201).json(cliente);
 });
 export const obtenerClienteHandler=route(async(req,res)=>{
@@ -39,7 +42,12 @@ export const actualizarClienteHandler=route(async(req,res)=>{
   const updates={nombre,documento,direccion,ciudad};
   if(!Object.values(updates).some(value=>value!==undefined))return res.status(400).json({error:'Indica al menos un campo para actualizar'});
   if(Object.values(updates).some(value=>value!==undefined&&(typeof value!=='string'||!value.trim())))return res.status(400).json({error:'Los campos deben ser texto no vacío'});
-  const [cliente]=await actualizarCliente(req.params.id,account(req),Object.fromEntries(Object.entries(updates).map(([k,v])=>[k,v?.trim()])));
+  const limits={nombre:120,documento:40,direccion:200,ciudad:100};
+  if(Object.entries(updates).some(([key,value])=>value!==undefined&&value.trim().length>limits[key]))return res.status(400).json({error:'Nombre, documento, dirección o ciudad supera su longitud máxima'});
+  const [current]=await buscarCliente(req.params.id,account(req));
+  if(!current)return notFound(res,'Cliente no encontrado');
+  const model=new Cliente({...current,...updates});
+  const [cliente]=await actualizarCliente(req.params.id,account(req),Object.fromEntries(Object.entries({nombre:model.nombre,documento:model.documento,direccion:model.direccion,ciudad:model.ciudad}).map(([key,value])=>[key,updates[key]===undefined?undefined:value])));
   if(!cliente)return notFound(res,'Cliente no encontrado');
   res.json(cliente);
 });
@@ -84,10 +92,10 @@ export const listarConsumosHandler=route(async(req,res)=>{
 });
 export const crearConsumoHandler=route(async(req,res)=>{
   const {servicio_id,periodo,fecha_lectura,cantidad}=req.body;
-  if(!validId(servicio_id)||!validDate(periodo)||!validDate(fecha_lectura)||!Number.isFinite(Number(cantidad))||Number(cantidad)<=0||Date.parse(`${fecha_lectura}T00:00:00Z`)>Date.now())return res.status(400).json({error:'Datos de consumo inválidos'});
+  if(!validId(servicio_id)||!validDate(periodo)||Date.parse(`${periodo}T00:00:00Z`)>Date.now()||!validDate(fecha_lectura)||!Number.isFinite(Number(cantidad))||Number(cantidad)<=0||Date.parse(`${fecha_lectura}T00:00:00Z`)>Date.now())return res.status(400).json({error:'Datos de consumo inválidos'});
   const [servicio]=await buscarServicioConsumo(servicio_id,account(req));
   if(!servicio)return notFound(res,'Servicio no encontrado');
-  const clima=await obtenerClima(servicio.ciudad);
+  const clima=await obtenerClima(servicio.ciudad,periodo);
   const [consumo]=await crearConsumo({servicio_id,periodo,fecha_lectura,cantidad},clima);
   res.status(201).json(consumo);
 });

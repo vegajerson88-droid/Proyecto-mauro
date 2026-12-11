@@ -1,6 +1,12 @@
 import PDFDocument from 'pdfkit';
 import {sugerir} from './ia.js';
-async function getData(path,token){const r=await fetch(`${process.env.SERVICIOS_API_URL||'http://localhost:3000'}${path}`,{headers:{authorization:token}});if(!r.ok){const e=Error('El servicio de datos no está disponible');e.status=[502,503].includes(r.status)?503:502;throw e;}return r.json();}
+async function getData(path,token){
+  let response;
+  try{response=await fetch(`${process.env.SERVICIOS_API_URL||'http://localhost:3000'}${path}`,{headers:{authorization:token},signal:AbortSignal.timeout(10000)});}
+  catch(error){throw Object.assign(new Error('El servicio de datos no responde'),{status:503,cause:error});}
+  if(!response.ok){const error=Error(response.status===404?'Registro no encontrado':'El servicio de datos no está disponible');error.status=[400,401,404].includes(response.status)?response.status:response.status===503?503:502;throw error;}
+  return response.json();
+}
 function makePdf(title,rows,advice,user){return new Promise((resolve,reject)=>{const doc=new PDFDocument({size:'A4',margin:48,bufferPages:true});const chunks=[];doc.on('data',c=>chunks.push(c));doc.on('end',()=>resolve(Buffer.concat(chunks)));doc.on('error',reject);doc.font('Helvetica-Bold').fontSize(20).text(title);doc.moveDown(.5);doc.font('Helvetica').fontSize(10).text(`Generado: ${new Date().toLocaleString('es-CO')}\nSolicitado por: ${user.correo||'usuario'}`);doc.moveDown();if(!rows.length)doc.text('Sin registros');else rows.forEach((row,i)=>{doc.font('Helvetica-Bold').text(`Registro ${i+1}`);doc.font('Helvetica').text(JSON.stringify(row,null,2));doc.moveDown(.5);if(doc.y>690)doc.addPage();});doc.moveDown();doc.font('Helvetica-Bold').text('Sugerido por IA – requiere revisión humana');doc.font('Helvetica').text(advice,{width:495});const range=doc.bufferedPageRange();for(let i=0;i<range.count;i++){doc.switchToPage(i);doc.fontSize(9).text(`Página ${i+1} de ${range.count}`,48,760,{width:495,align:'center'});}doc.end();});}
 const factories={
   factura:async(id,token)=>{const rows=[await getData(`/api/facturas/${encodeURIComponent(id)}`,token)];return {title:`Factura ${id}`,rows,prompt:`Resume esta factura y explica su valor sin inventar datos: ${JSON.stringify(rows)}`};},

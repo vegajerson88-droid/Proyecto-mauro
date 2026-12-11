@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import express from 'express';
 import reportRoutes from './routes/reportes.js';
 

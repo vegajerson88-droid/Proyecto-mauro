@@ -3,9 +3,9 @@ CREATE TABLE IF NOT EXISTS servicios_publicos.cliente (
   id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   cuenta_id BIGINT NOT NULL,
   nombre TEXT NOT NULL CHECK (char_length(nombre) BETWEEN 1 AND 120),
-  documento TEXT NOT NULL UNIQUE,
-  direccion TEXT NOT NULL,
-  ciudad TEXT NOT NULL,
+  documento TEXT NOT NULL UNIQUE CHECK (char_length(documento) BETWEEN 1 AND 40),
+  direccion TEXT NOT NULL CHECK (char_length(direccion) BETWEEN 1 AND 200),
+  ciudad TEXT NOT NULL CHECK (char_length(ciudad) BETWEEN 1 AND 100),
   estado SMALLINT NOT NULL DEFAULT 1 CHECK (estado IN (0,1)),
   creado_en TIMESTAMPTZ NOT NULL DEFAULT now()
 );
