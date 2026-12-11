@@ -9,9 +9,9 @@ Aplicación académica para administrar clientes, servicios contratados, consumo
 | Autenticación | `srv-autenticacion` | Render | [srv-autenticacion](https://srv-autenticacion-bs24.onrender.com) |
 | Servicios públicos | `srv-servicios` | Render | [srv-servicios](https://srv-servicios.onrender.com) |
 | Reportes | `srv-reportes` | Render | [srv-reportes](https://srv-reportes-8i5y.onrender.com) |
-| Frontend React | `frontend-react` | Vercel | [URL compartida por el estudiante (validar deploy exitoso)](https://proyecto-mauro-f4w5qdxtk-vegajerson88-droids-projects.vercel.app/) |
+| Frontend React | `frontend-react` | Vercel | [proyecto-mauro.vercel.app](https://proyecto-mauro.vercel.app) |
 
-La URL de Vercel de la tabla identifica un despliegue concreto. Para entregar un enlace permanente, usa el dominio de producción que aparece en **Vercel → Settings → Domains**. La configuración actual de Vercel ha mostrado `main` como rama de despliegue; esa rama contiene el frontend y este README. Las ramas de código de los componentes también están publicadas en el repositorio.
+La URL de Vercel de la tabla es el dominio estable de producción. La configuración actual de Vercel usa `main` como rama de despliegue; esa rama contiene el frontend y este README. Las ramas de código de los componentes también están publicadas en el repositorio.
 
 Repositorio GitHub: [Proyecto-mauro](https://github.com/vegajerson88-droid/Proyecto-mauro). Contiene las ramas `main`, `srv-autenticacion`, `srv-servicios`, `srv-reportes` y `frontend-react`.
 

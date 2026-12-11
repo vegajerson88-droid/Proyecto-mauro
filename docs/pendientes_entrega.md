@@ -1,34 +1,23 @@
-# Lista de verificación manual de la entrega
+# Pendientes para entregar
 
-Esta lista separa los artefactos preparados en el repositorio de las evidencias que deben obtenerse usando las cuentas y servicios reales del estudiante. No se deben fabricar capturas, PDFs ni credenciales de prueba.
+## Por completar en producción
 
-## Repositorio y despliegue
+- [ ] En la cuenta de Render, comprobar que Auth, Servicios y Reportes tengan el mismo `JWT_SECRET`; no copiar el valor al repositorio ni a las capturas.
+- [ ] En la aplicación desplegada, con el cliente de prueba ubicado en Medellín, registrar un consumo y confirmar que `temperatura_prom` y `precipitacion_prom` tengan valores. El reporte de consumos recibido hasta ahora contiene ambos campos como `null`.
+- [ ] Descargar otra vez el PDF de consumos con el dato climático y reemplazar `docs/reporte_consumos_ejemplo.pdf`.
+- [ ] Descargar el PDF de la factura de prueba y guardarlo como `docs/reporte_factura_ejemplo.pdf`.
+- [ ] Descargar de nuevo el PDF de PQRS después de crear la PQRS de prueba. El archivo recibido anteriormente dice “Sin registros”. Guardarlo como `docs/reporte_pqrs_ejemplo.pdf`.
+- [ ] Añadir capturas reales en `docs/evidencias/`: los cuatro despliegues, inicio de sesión Google, operaciones de cliente/servicio/consumo/factura/PQRS, respuesta climática, recomendación de IA y descargas/contenido de los tres PDF.
 
-- [ ] Confirmar que GitHub tiene las ramas `main`, `srv-autenticacion`, `srv-servicios`, `srv-reportes` y `frontend-react`.
-- [ ] Dar acceso al instructor al repositorio privado desde GitHub → Settings → Collaborators, usando su usuario/correo institucional.
-- [ ] En Vercel, abrir el deploy cuyo commit sea `09e877f` o posterior; las capturas de deploy anteriores muestran `f7abe12` y un `npm install` fallido.
-- [ ] Confirmar build exitoso del frontend en Vercel y guardar captura en `docs/evidencias/`.
-- [ ] Confirmar estado saludable de las tres APIs y guardar una captura de cada servicio en Render.
-- [ ] Confirmar en Render que `DATABASE_URL` de Auth y Servicios usa Supabase Session Pooler en puerto 5432; no mostrar la URL o contraseña en la evidencia.
-- [ ] Confirmar el mismo `JWT_SECRET` en Auth, Servicios y Reportes. Después, cerrar sesión y volver a entrar antes de probar PDFs.
-- [ ] Usar el dominio estable de producción mostrado en Vercel → Settings → Domains. Configurarlo como `APP_ORIGIN` en los tres servicios y como `APP_REDIRECT_URL` en Auth.
-- [ ] Revisar que `GOOGLE_CALLBACK_URL` en Render coincide con la URI autorizada en Google Auth Platform.
-- [ ] Revisar Safe Browsing para el dominio de Auth; no omitir advertencias del navegador.
+## Entrega al instructor
 
-## Demostración funcional
+- [ ] Si el repositorio es privado, invitar al instructor como colaborador usando su usuario o correo institucional.
+- [ ] Compartir la cuenta Google de prueba solo por Moodle u otro canal privado. No incluir contraseña, claves ni tokens en Git, capturas o video.
+- [ ] Enviar por Moodle el enlace del repositorio, las cuatro direcciones públicas y la cuenta de prueba antes de la fecha límite.
 
-- [ ] Iniciar sesión con la cuenta Google de prueba y guardar captura sin mostrar información privada.
-- [ ] Realizar una operación demostrable para clientes, servicios, consumos, facturas y PQRS; guardar capturas en `docs/evidencias/`.
-- [ ] Mostrar en un consumo la temperatura y precipitación recibidas de Open-Meteo.
-- [ ] Mostrar la recomendación generada por Gemini en un reporte PDF.
-- [ ] Descargar desde el frontend desplegado los tres reportes y guardarlos en `docs/` con estos nombres exactos:
-  - `reporte_factura_ejemplo.pdf`
-  - `reporte_consumos_ejemplo.pdf`
-  - `reporte_pqrs_ejemplo.pdf`
-- [ ] Guardar capturas de cada descarga y del contenido de los PDF en `docs/evidencias/`.
-- [ ] Compartir correo y contraseña de la cuenta de Google de prueba con el instructor solo por Moodle o por otro canal privado. Nunca agregarlos a Git, README, capturas o video.
-- [ ] Enviar enlace del repositorio y direcciones públicas por Moodle antes de la fecha límite publicada por el instructor.
+## URLs públicas
 
-## Capturas sugeridas
-
-Usa nombres descriptivos como `render-auth.png`, `render-servicios.png`, `render-reportes.png`, `vercel-frontend.png`, `login-google.png`, `clientes.png`, `servicios.png`, `consumo-clima.png`, `factura.png`, `pqrs.png`, `gemini-recomendacion.png` y `descarga-reporte-*.png`. Oculta barras de variables de entorno y cualquier secreto antes de guardar la evidencia.
+- Frontend: https://proyecto-mauro.vercel.app
+- Autenticación: https://srv-autenticacion-bs24.onrender.com
+- Servicios: https://srv-servicios.onrender.com
+- Reportes: https://srv-reportes-8i5y.onrender.com
