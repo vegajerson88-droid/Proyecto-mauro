@@ -1,0 +1,1 @@
+{"name":"srv-reportes","version":"1.0.0","type":"module","scripts":{"start":"node src/index.js"},"dependencies":{"express":"^4.21.2","jsonwebtoken":"^9.0.2","pdfkit":"^0.16.0"}}

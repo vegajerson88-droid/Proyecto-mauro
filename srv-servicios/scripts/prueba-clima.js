@@ -1,0 +1,1 @@
+const u=new URL('https://api.open-meteo.com/v1/forecast');u.search=new URLSearchParams({latitude:'4.711',longitude:'-74.0721',current:'temperature_2m'});const r=await fetch(u);const d=await r.json();console.log('Temperatura Bogotá:',d.current?.temperature_2m);

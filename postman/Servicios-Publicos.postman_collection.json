@@ -1,0 +1,212 @@
+{
+  "info": {
+    "_postman_id": "dfe721b5-bbc3-49d6-8cf1-fd36e88af083",
+    "name": "Plataforma de Servicios Públicos",
+    "description": "Flujo de prueba para autenticación, clientes, servicios, consumos, facturas, PQRS y reportes. Ejecutar primero el login de Google fuera de Postman, intercambiar el código OAuth en /api/auth/oauth/token y copiar token en la variable de colección. Las solicitudes con sufijo [error] validan respuestas de error.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "auth", "value": "http://localhost:3001"},
+    {"key": "servicios", "value": "http://localhost:3000"},
+    {"key": "reportes", "value": "http://localhost:3002"},
+    {"key": "token", "value": ""},
+    {"key": "clienteId", "value": ""},
+    {"key": "servicioId", "value": ""},
+    {"key": "consumoId", "value": ""},
+    {"key": "facturaId", "value": ""},
+    {"key": "pqrsId", "value": ""}
+  ],
+  "item": [
+    {
+      "name": "Estado de servicios",
+      "item": [
+        {"name": "Estado auth", "request": {"method": "GET", "url": "{{auth}}/"}},
+        {"name": "Estado servicios", "request": {"method": "GET", "url": "{{servicios}}/"}},
+        {"name": "Estado reportes", "request": {"method": "GET", "url": "{{reportes}}/"}}
+      ]
+    },
+    {
+      "name": "Autenticación",
+      "item": [
+        {
+          "name": "Perfil autenticado",
+          "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{auth}}/api/auth/perfil"},
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Responde con perfil', function () { pm.response.to.have.status(200); });"], "type": "text/javascript"}}]
+        },
+        {
+          "name": "Perfil sin token [error 401]",
+          "request": {"method": "GET", "url": "{{auth}}/api/auth/perfil"},
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Rechaza solicitud sin token', function () { pm.response.to.have.status(401); });"], "type": "text/javascript"}}]
+        },
+        {
+          "name": "Intercambiar código OAuth (solo una vez)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"codigo\":\"PEGAR_CODIGO_OAUTH_DE_UN_SOLO_USO\"}"},
+            "url": "{{auth}}/api/auth/oauth/token"
+          },
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Intercambio exitoso', function () { pm.response.to.have.status(200); });", "if (pm.response.code === 200) { pm.collectionVariables.set('token', pm.response.json().token); }"], "type": "text/javascript"}}]
+        }
+      ]
+    },
+    {
+      "name": "Clientes",
+      "item": [
+        {
+          "name": "Crear cliente",
+          "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"nombre\":\"Cliente Postman\",\"documento\":\"POSTMAN-{{$guid}}\",\"direccion\":\"Calle de prueba 123\",\"ciudad\":\"Bogotá\"}"}, "url": "{{servicios}}/api/clientes"},
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Cliente creado', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) { pm.collectionVariables.set('clienteId', pm.response.json().id); }"], "type": "text/javascript"}}]
+        },
+        {
+          "name": "Crear cliente inválido [error 400]",
+          "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"nombre\":\"\",\"documento\":\"\"}"}, "url": "{{servicios}}/api/clientes"},
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Valida campos obligatorios', function () { pm.response.to.have.status(400); });"], "type": "text/javascript"}}]
+        },
+        {
+          "name": "Listar clientes",
+          "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{servicios}}/api/clientes"}
+        },
+        {
+          "name": "Obtener cliente",
+          "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{servicios}}/api/clientes/{{clienteId}}"}
+        },
+        {
+          "name": "Actualizar cliente",
+          "request": {"method": "PUT", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"direccion\":\"Carrera 10 #20-30\"}"}, "url": "{{servicios}}/api/clientes/{{clienteId}}"}
+        },
+        {
+          "name": "Obtener cliente inexistente [error 404]",
+          "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{servicios}}/api/clientes/999999999"}
+        }
+      ]
+    },
+    {
+      "name": "Servicios",
+      "item": [
+        {
+          "name": "Contratar servicio",
+          "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"cliente_id\":\"{{clienteId}}\",\"tipo\":\"Acueducto\"}"}, "url": "{{servicios}}/api/servicios"},
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Servicio creado', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) { pm.collectionVariables.set('servicioId', pm.response.json().id); }"], "type": "text/javascript"}}]
+        },
+        {
+          "name": "Contratar servicio inválido [error 400]",
+          "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"cliente_id\":\"{{clienteId}}\",\"tipo\":\"Internet\"}"}, "url": "{{servicios}}/api/servicios"},
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Rechaza tipo inválido', function () { pm.response.to.have.status(400); });"], "type": "text/javascript"}}]
+        },
+        {
+          "name": "Listar servicios",
+          "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{servicios}}/api/servicios"}
+        },
+        {
+          "name": "Actualizar servicio",
+          "request": {"method": "PUT", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"tipo\":\"Gas\"}"}, "url": "{{servicios}}/api/servicios/{{servicioId}}"}
+        },
+        {
+          "name": "Ruta protegida sin token [error 401]",
+          "request": {"method": "GET", "url": "{{servicios}}/api/clientes"},
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Rechaza solicitud sin token', function () { pm.response.to.have.status(401); });"], "type": "text/javascript"}}]
+        }
+      ]
+    },
+    {
+      "name": "Consumos",
+      "item": [
+        {
+          "name": "Crear consumo",
+          "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"servicio_id\":\"{{servicioId}}\",\"periodo\":\"2025-01-01\",\"fecha_lectura\":\"2025-01-20\",\"cantidad\":12.5}"}, "url": "{{servicios}}/api/consumos"},
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Consumo creado', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) { pm.collectionVariables.set('consumoId', pm.response.json().id); }"], "type": "text/javascript"}}]
+        },
+        {
+          "name": "Crear consumo inválido [error 400]",
+          "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"servicio_id\":\"no-es-id\",\"periodo\":\"fecha\",\"fecha_lectura\":\"fecha\",\"cantidad\":-1}"}, "url": "{{servicios}}/api/consumos"},
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Valida datos de consumo', function () { pm.response.to.have.status(400); });"], "type": "text/javascript"}}]
+        },
+        {
+          "name": "Listar consumos del servicio",
+          "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{servicios}}/api/consumos/servicio/{{servicioId}}"}
+        },
+        {
+          "name": "Actualizar consumo",
+          "request": {"method": "PUT", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"cantidad\":13.2}"}, "url": "{{servicios}}/api/consumos/{{consumoId}}"}
+        },
+        {
+          "name": "Servicio con consumos no se desactiva [error 409]",
+          "request": {"method": "DELETE", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{servicios}}/api/servicios/{{servicioId}}"},
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('No desactiva servicio con consumos', function () { pm.response.to.have.status(409); });"], "type": "text/javascript"}}]
+        }
+      ]
+    },
+    {
+      "name": "Facturas",
+      "item": [
+        {
+          "name": "Crear factura",
+          "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"consumo_id\":\"{{consumoId}}\"}"}, "url": "{{servicios}}/api/facturas"},
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Factura creada', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) { pm.collectionVariables.set('facturaId', pm.response.json().id); }"], "type": "text/javascript"}}]
+        },
+        {
+          "name": "Consumo inexistente [error 404]",
+          "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"consumo_id\":999999999}"}, "url": "{{servicios}}/api/facturas"}
+        },
+        {
+          "name": "Listar facturas del cliente",
+          "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{servicios}}/api/facturas/cliente/{{clienteId}}"}
+        },
+        {
+          "name": "Obtener factura",
+          "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{servicios}}/api/facturas/{{facturaId}}"}
+        },
+        {
+          "name": "Pagar factura",
+          "request": {"method": "PUT", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{servicios}}/api/facturas/{{facturaId}}/pagar"}
+        },
+        {
+          "name": "Eliminar consumo asociado a factura [error 409]",
+          "request": {"method": "DELETE", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{servicios}}/api/consumos/{{consumoId}}"},
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('No elimina consumo facturado', function () { pm.response.to.have.status(409); });"], "type": "text/javascript"}}]
+        }
+      ]
+    },
+    {
+      "name": "PQRS",
+      "item": [
+        {
+          "name": "Crear PQRS",
+          "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"cliente_id\":\"{{clienteId}}\",\"tipo\":\"sugerencia\",\"descripcion\":\"Caso de prueba creado desde Postman.\"}"}, "url": "{{servicios}}/api/pqrs"},
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('PQRS creada', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) { pm.collectionVariables.set('pqrsId', pm.response.json().id); }"], "type": "text/javascript"}}]
+        },
+        {
+          "name": "Crear PQRS inválida [error 400]",
+          "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"cliente_id\":\"{{clienteId}}\",\"tipo\":\"otro\",\"descripcion\":\"\"}"}, "url": "{{servicios}}/api/pqrs"},
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Valida tipo y descripción', function () { pm.response.to.have.status(400); });"], "type": "text/javascript"}}]
+        },
+        {
+          "name": "Listar PQRS",
+          "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{servicios}}/api/pqrs"}
+        },
+        {
+          "name": "Obtener PQRS",
+          "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{servicios}}/api/pqrs/{{pqrsId}}"}
+        },
+        {
+          "name": "Editar PQRS abierta",
+          "request": {"method": "PUT", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"descripcion\":\"Descripción actualizada desde Postman.\"}"}, "url": "{{servicios}}/api/pqrs/{{pqrsId}}"}
+        },
+        {
+          "name": "Responder PQRS",
+          "request": {"method": "PUT", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"respuesta\":\"Respuesta de prueba registrada.\"}"}, "url": "{{servicios}}/api/pqrs/{{pqrsId}}/responder"}
+        }
+      ]
+    },
+    {
+      "name": "Reportes PDF",
+      "item": [
+        {"name": "Reporte de factura", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{reportes}}/api/reportes/factura/{{facturaId}}"}},
+        {"name": "Reporte de consumos del cliente", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{reportes}}/api/reportes/consumos/{{clienteId}}"}},
+        {"name": "Reporte de PQRS", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{reportes}}/api/reportes/pqrs"}},
+        {"name": "Desactivar cliente al finalizar pruebas", "request": {"method": "DELETE", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{servicios}}/api/clientes/{{clienteId}}"}}
+      ]
+    }
+  ]
+}

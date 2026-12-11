@@ -1,0 +1,1 @@
+{"name":"srv-servicios","version":"1.0.0","type":"module","scripts":{"start":"node src/index.js"},"dependencies":{"express":"^4.21.2","postgres":"^3.4.5","jsonwebtoken":"^9.0.2"}}
